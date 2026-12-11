@@ -1,0 +1,5 @@
+# raw Miora downloads (~120 MB each) – the shrunk copies live in models/
+_rigged_raw/
+# Miora's skeleton for Bruno is broken (crossed arms), so the game rigs him itself;
+# the plain model is smaller and gives the same result
+models/bruno_rigged.glb
