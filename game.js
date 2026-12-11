@@ -64,22 +64,38 @@ const GUARD = {
 const P = (over) => Object.assign({}, GUARD, over);
 const POSES = {
   guard: GUARD,
-  jabWind: P({ lSh: [-1.2, 0, -0.1], lEl: [-1.6, 0, 0], torso: [0.14, -0.12, 0] }),
-  jabHit: P({ lSh: [-1.62, 0, -0.02], lEl: [-0.05, 0, 0], torso: [0.16, -0.6, 0], head: [-0.05, 0.55, 0] }),
-  crossWind: P({ rSh: [-0.9, 0, 0.3], rEl: [-2.0, 0, 0], torso: [0.1, -0.5, 0] }),
-  crossHit: P({ rSh: [-1.62, 0, 0.02], rEl: [-0.05, 0, 0], torso: [0.22, 0.65, 0], head: [-0.05, -0.6, 0], rHip: [0.45, 0, -0.05], rKnee: [0.2, 0, 0] }),
-  kickWind: P({ rHip: [-0.75, 0, -0.3], rKnee: [1.75, 0, 0], torso: [-0.1, 0.35, 0], y: 0.02 }),
-  kickHit: P({ rHip: [-1.45, 0, -0.3], rKnee: [0.1, 0, 0], torso: [-0.38, 0.75, 0], head: [0.32, -0.65, 0], lKnee: [0.25, 0, 0], lHip: [-0.1, 0, 0] }),
-  specWind: P({ rSh: [-0.3, 0, 0.55], rEl: [-1.4, 0, 0], torso: [0.0, -0.75, 0], lHip: [-1.0, 0, 0], lKnee: [1.3, 0, 0], y: -0.14 }),
-  specHit: P({ rSh: [-1.66, 0, 0], rEl: [-0.02, 0, 0], lSh: [-0.4, 0, -0.5], lEl: [-0.4, 0, 0], torso: [0.38, 0.6, 0], head: [-0.25, -0.55, 0],
+  // punches turn the hips first, then the shoulders; the head counter-turns to keep eyes on the target
+  jabWind: P({ lSh: [-1.2, 0, -0.1], lEl: [-1.6, 0, 0], hips: [0, 0.06, 0], torso: [0.14, -0.08, 0] }),
+  jabHit: P({ lSh: [-1.62, 0, -0.02], lEl: [-0.05, 0, 0], hips: [0.03, -0.18, 0], torso: [0.18, -0.42, 0], head: [-0.05, 0.5, 0],
+    rSh: [-0.85, 0, 0.3], rEl: [-2.3, 0, 0] }),
+  crossWind: P({ rSh: [-0.9, 0, 0.3], rEl: [-2.0, 0, 0], hips: [0, -0.16, 0], torso: [0.1, -0.32, 0], head: [-0.06, 0.4, 0] }),
+  crossHit: P({ rSh: [-1.62, 0, 0.02], rEl: [-0.05, 0, 0], hips: [0.05, 0.34, 0], torso: [0.24, 0.36, 0], head: [-0.05, -0.62, 0],
+    lSh: [-1.2, 0, -0.32], lEl: [-2.25, 0, 0], rHip: [0.45, 0, -0.05], rKnee: [0.32, 0, 0], y: -0.09 }),
+  kickWind: P({ rHip: [-0.75, 0, -0.3], rKnee: [1.75, 0, 0], hips: [0, 0.22, 0.04], torso: [-0.1, 0.16, 0], head: [0, -0.3, 0],
+    lSh: [-0.9, 0, -0.45], rSh: [-0.6, 0, 0.5], y: 0.02 }),
+  kickHit: P({ rHip: [-1.45, 0, -0.3], rKnee: [0.1, 0, 0], hips: [-0.12, 0.5, 0.12], torso: [-0.28, 0.28, 0], head: [0.3, -0.72, 0],
+    lKnee: [0.3, 0, 0], lHip: [-0.1, 0, 0], lSh: [-0.65, 0, -0.75], lEl: [-1.5, 0, 0], rSh: [-0.4, 0, 0.7], rEl: [-1.6, 0, 0] }),
+  specWind: P({ rSh: [-0.3, 0, 0.55], rEl: [-1.4, 0, 0], hips: [0, -0.2, 0], torso: [0.0, -0.55, 0], lHip: [-1.0, 0, 0], lKnee: [1.3, 0, 0], y: -0.14 }),
+  specHit: P({ rSh: [-1.66, 0, 0], rEl: [-0.02, 0, 0], lSh: [-0.4, 0, -0.5], lEl: [-0.4, 0, 0], hips: [0.1, 0.3, 0], torso: [0.3, 0.3, 0], head: [-0.25, -0.55, 0],
     lHip: [-0.3, 0, 0], lKnee: [0.8, 0, 0], rHip: [0.8, 0, 0], rKnee: [0.7, 0, 0], y: 0.4 }),
   block: P({ lSh: [-1.4, 0, -0.42], lEl: [-2.4, 0, 0], rSh: [-1.4, 0, 0.42], rEl: [-2.4, 0, 0], torso: [0.32, 0, 0], head: [0.28, 0, 0], y: -0.1 }),
-  hit: P({ torso: [-0.5, 0.25, 0], head: [-0.6, 0.35, 0], lSh: [-0.6, 0, -0.35], rSh: [-0.5, 0, 0.35], lEl: [-1.2, 0, 0], rEl: [-1.2, 0, 0] }),
-  ko: { lSh: [-0.4, 0, 1.0], rSh: [-0.4, 0, -1.0], lEl: [-0.2, 0, 0], rEl: [-0.2, 0, 0], head: [-0.35, 0.5, 0], torso: [0, 0, 0],
-    lHip: [-0.3, 0, 0.25], rHip: [0.1, 0, -0.25], lKnee: [0.6, 0, 0], rKnee: [0.2, 0, 0], y: 0 },
+  // hit reactions: straight to the face, hook to the side of the head, kick to the body
+  hitHead: P({ hips: [-0.08, 0, 0], torso: [-0.38, 0.12, 0], head: [-0.55, 0.22, 0.12], lSh: [-0.7, 0, -0.4], rSh: [-0.6, 0, 0.45],
+    lEl: [-1.5, 0, 0], rEl: [-1.4, 0, 0], y: -0.03 }),
+  hitHook: P({ torso: [-0.12, 0.42, 0.14], head: [-0.22, 0.75, 0.25], lSh: [-0.8, 0, -0.45], rSh: [-0.5, 0, 0.55],
+    lEl: [-1.6, 0, 0], rEl: [-1.3, 0, 0], y: -0.06 }),
+  hitBody: P({ hips: [-0.15, -0.1, 0], torso: [0.5, -0.18, 0.12], head: [0.22, 0.1, 0], lSh: [-0.35, 0, -0.2], rSh: [-0.4, 0, 0.25],
+    lEl: [-1.7, 0, 0], rEl: [-1.7, 0, 0], lHip: [-0.55, 0, 0.06], lKnee: [0.85, 0, 0], rHip: [0.15, 0, -0.06], rKnee: [0.7, 0, 0], y: -0.17 }),
+  ko: { lSh: [-0.4, 0, 1.0], rSh: [-0.4, 0, -1.0], lEl: [-0.2, 0, 0], rEl: [-0.2, 0, 0], head: [-0.35, 0.5, 0], torso: [-0.1, 0, 0],
+    lHip: [-0.5, 0, 0.25], rHip: [-0.1, 0, -0.25], lKnee: [0.9, 0, 0], rKnee: [0.45, 0, 0], y: 0 },
   win: { lSh: [-2.95, 0, -0.35], rSh: [-2.95, 0, 0.35], lEl: [-0.3, 0, 0], rEl: [-0.3, 0, 0], torso: [-0.15, 0, 0], head: [-0.35, 0, 0],
     lHip: [0, 0, 0.12], rHip: [0, 0, -0.12], y: 0 },
 };
+
+// joints are driven by damped springs (overshoot = follow-through); elbows and knees only bend one way
+const ZERO3 = [0, 0, 0];
+const JOINT_LIMIT = { lEl: [-2.7, 0.02], rEl: [-2.7, 0.02], lKnee: [-0.02, 2.5], rKnee: [-0.02, 2.5] };
+const DAMPING = { idle: 0.78, block: 0.8, dash: 0.75, hitstun: 0.42, ko: 0.5, win: 0.6 };
 
 // st/act/rec = startup / active / recovery seconds
 const MOVES = {
@@ -152,13 +168,31 @@ function autoRig(obj) {
   for (const [s, sg] of [['l', 1], ['r', -1]]) {
     const sh = new THREE.Vector3(sg * shX, armY, 0);
     const dir = tip[s].clone().sub(sh); dir.z = 0; const len = dir.length(); dir.normalize();
-    const el = sh.clone().addScaledVector(dir, len * 0.48);
+    // Where the arm suddenly gets thicker is the wrist (glove / fist); the elbow is halfway to it.
+    // A fixed ratio put the elbow at the glove on cartoon models, leaving a stiff, short arm.
+    const NB = 24, rad = new Float32Array(NB), rel0 = new THREE.Vector3();
+    for (const { g } of parts) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) {
+      if ((p.getX(i) >= 0) !== (sg > 0)) continue;
+      rel0.fromBufferAttribute(p, i).sub(sh); const t = rel0.dot(dir); if (t <= 0 || t >= len) continue;
+      const perp = Math.sqrt(Math.max(0, rel0.lengthSq() - t * t)); if (perp > 0.26 * H) continue;
+      const b = Math.min(NB - 1, Math.floor((t / len) * NB)); rad[b] = Math.max(rad[b], perp);
+    } }
+    let elbowF = 0.48, thin = Infinity, wristT = Infinity, gloveR = 0;
+    for (let b = Math.floor(NB * 0.15); b < Math.floor(NB * 0.85); b++) {
+      if (rad[b] > 0 && rad[b] > 1.45 * thin && b > NB * 0.3) {
+        elbowF = clamp((b / NB) * 0.52, 0.22, 0.48); wristT = (b / NB) * len;
+        for (let k = b; k < NB; k++) gloveR = Math.max(gloveR, rad[k]);
+        break;
+      }
+      if (rad[b] > 0) thin = Math.min(thin, rad[b]);
+    }
+    const el = sh.clone().addScaledVector(dir, len * elbowF);
     B[s + 'Sh'] = mk(s + 'Sh', B.spine, sh.x, sh.y, sh.z);
     B[s + 'El'] = mk(s + 'El', B[s + 'Sh'], el.x, el.y, el.z);
     B[s + 'Hip'] = mk(s + 'Hip', B.hips, sg * legX, hipY, 0);
     B[s + 'Knee'] = mk(s + 'Knee', B[s + 'Hip'], sg * legX, kneeY, 0);
     // C maps the procedural rig's "hanging" arm (0,-1,0) onto this model's rest arm direction
-    arm[s] = { sh, dir, len, C: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir) };
+    arm[s] = { sh, dir, len, el: len * elbowF, wristT, gloveR, C: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir) };
   }
   const order = ['hips', 'spine', 'head', 'lSh', 'lEl', 'rSh', 'rEl', 'lHip', 'lKnee', 'rHip', 'rKnee'];
   const bones = order.map((n) => B[n]); const idx = Object.fromEntries(order.map((n, i) => [n, i]));
@@ -176,9 +210,11 @@ function autoRig(obj) {
       let a = 'hips', b = 'hips', w = 0;                                   // result = a*(1-w) + b*w
       const s = v.x >= 0 ? 'l' : 'r', A = arm[s];
       rel.copy(v).sub(A.sh); const t = rel.dot(A.dir), perp = Math.sqrt(Math.max(0, rel.lengthSq() - t * t));
-      const armW = smooth(-0.05 * H, 0.03 * H, t) * (perp < armR + 0.06 * H && v.y > crotch + 0.08 * H ? 1 : 0);
-      if (armW > 0 && t > A.len * 0.48 - 0.04 * H) {                      // forearm / hand
-        a = s + 'Sh'; b = s + 'El'; w = smooth(A.len * 0.48 - 0.04 * H, A.len * 0.48 + 0.04 * H, t);
+      const lim = t > A.wristT - 0.02 * H ? Math.max(armR + 0.06 * H, A.gloveR + 0.02 * H) : armR + 0.06 * H;
+      const armW = smooth(-0.05 * H, 0.03 * H, t) * (perp < lim && v.y > crotch + 0.08 * H ? 1 : 0);
+      const eb = Math.min(0.04 * H, A.el * 0.4);                           // elbow blend half-width
+      if (armW > 0 && t > A.el - eb) {                                     // forearm / hand
+        a = s + 'Sh'; b = s + 'El'; w = smooth(A.el - eb, A.el + eb, t);
       } else if (armW > 0) {                                               // upper arm blending into chest
         a = 'spine'; b = s + 'Sh'; w = armW;
       } else if (v.y < hipY + 0.02 * H && Math.abs(v.x) > 0.015 * H) {      // legs
@@ -256,11 +292,22 @@ function buildRetarget(obj, root) {
     const leg = relP(kneeB).sub(relP(map[s + 'Hip'])).normalize();
     T[s + 'Hip'] = new THREE.Quaternion().setFromUnitVectors(down, leg);
   }
+  // in-between bones, driven as blends of their neighbours: lower spine, neck base, collarbones
+  const below = (child, stop) => { let p = child.parent, last = null; while (p && p !== stop) { last = p; p = p.parent; } return p === stop ? last : null; };
+  const tp = map.torso && map.torso.parent;
+  map.spine1 = tp && tp !== map.hips && isAncestor(map.hips, tp) ? tp : null;
+  map.neck = map.head && map.torso ? below(map.head, map.torso) : null;
+  for (const s of ['l', 'r']) {
+    const p = map[s + 'Sh'].parent;
+    map[s + 'Clav'] = map.torso && p && p !== map.torso && isAncestor(map.torso, p) ? p : null;
+    map[s + 'Foot'] = findBone(bones, [/foot$/i, /ankle$/i], s);
+  }
   const rest = {};
   for (const k in map) if (map[k]) rest[k] = relQ(map[k]);
   if (map.head) obj.traverse((o) => { if (o.isSkinnedMesh) pinHairToHead(o, map.head); });
   return { map, rest, T, root };
 }
+function isAncestor(a, b) { for (let p = b.parent; p; p = p.parent) if (p === a) return true; return false; }
 // Auto-riggers often let hair share weights between the head and the shoulders/arms,
 // which tears it into long spikes as soon as the arms move. Hand those weights to the head.
 function pinHairToHead(mesh, headBone) {
@@ -297,29 +344,84 @@ function pinHairToHead(mesh, headBone) {
   g.userData.hairPinned = true;
   if (fixed) console.info('pinned', fixed, 'hair vertices to the head bone');
 }
-const RT_ORDER = ['hips', 'torso', 'head', 'lSh', 'lEl', 'rSh', 'rEl', 'lHip', 'lKnee', 'rHip', 'rKnee'];
+const RT_JOINTS = ['hips', 'torso', 'head', 'lSh', 'lEl', 'rSh', 'rEl', 'lHip', 'lKnee', 'rHip', 'rKnee'];
+// bones are written parent-first, so every bone sees its parent's new rotation
+const RT_ORDER = ['hips', 'spine1', 'torso', 'neck', 'head', 'lClav', 'rClav', 'lSh', 'lEl', 'rSh', 'rEl', 'lHip', 'lKnee', 'rHip', 'rKnee'];
 const RT_PARENT = { torso: 'hips', head: 'torso', lSh: 'torso', rSh: 'torso', lEl: 'lSh', rEl: 'rSh', lHip: 'hips', rHip: 'hips', lKnee: 'lHip', rKnee: 'rHip' };
 const RT_TPOSE = { lEl: 'lSh', rEl: 'rSh', lKnee: 'lHip', rKnee: 'rHip' };   // child segments share the T-pose of their parent
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion();
 function applyRetarget(rt, J) {
   // world (body-relative) rotation of every procedural joint
-  const W = {};
-  for (const k of RT_ORDER) {
+  const W = {}, D = {};
+  for (const k of RT_JOINTS) {
     const local = new THREE.Quaternion().setFromEuler(J[k].rotation);
     W[k] = RT_PARENT[k] ? W[RT_PARENT[k]].clone().multiply(local) : local;
+    // D = how far this segment turned from the model's rest pose (current * Tpose^-1)
+    const tq = rt.T[k] || rt.T[RT_TPOSE[k]] || null;
+    D[k] = tq ? W[k].clone().multiply(_qb.copy(tq).invert()) : W[k];
   }
+  D.spine1 = new THREE.Quaternion().slerpQuaternions(D.hips, D.torso, 0.45);
+  D.neck = new THREE.Quaternion().slerpQuaternions(D.torso, D.head, 0.5);
+  D.lClav = new THREE.Quaternion().slerpQuaternions(D.torso, D.lSh, 0.16);   // shoulders shrug / reach a little with the arm
+  D.rClav = new THREE.Quaternion().slerpQuaternions(D.torso, D.rSh, 0.16);
   for (const k of RT_ORDER) {
     const bone = rt.map[k]; if (!bone) continue;
-    const tq = rt.T[k] || rt.T[RT_TPOSE[k]] || null;
-    // D = current * Tpose^-1 ; target = D * rest
-    _qa.copy(W[k]); if (tq) _qa.multiply(_qb.copy(tq).invert());
-    _qa.multiply(rt.rest[k]);
-    // parent world rotation relative to the model root
+    _qa.copy(D[k]).multiply(rt.rest[k]);                       // target rotation relative to the model root
     _qc.identity();
     const chain = []; for (let p = bone.parent; p && p !== rt.root; p = p.parent) chain.push(p);
     for (let i = chain.length - 1; i >= 0; i--) _qc.multiply(chain[i].quaternion);
     bone.quaternion.copy(_qc.invert().multiply(_qa));
   }
+}
+
+// ============================================================
+//  Feet: two-bone leg IK keeps planted feet on the mat and takes steps
+//  when the body moves away from them (no more sliding / floating).
+// ============================================================
+const _lq = new THREE.Quaternion(), _lq2 = new THREE.Quaternion(), _lq3 = new THREE.Quaternion();
+const _lv = new THREE.Vector3(), _lv2 = new THREE.Vector3(), _lt = new THREE.Vector3(), _lpole = new THREE.Vector3();
+const _iv = Array.from({ length: 8 }, () => new THREE.Vector3());
+const _iq = Array.from({ length: 4 }, () => new THREE.Quaternion());
+const UP = new THREE.Vector3(0, 1, 0);
+function twoBoneIK(a, b, endLocal, t, pole) {
+  const pa = a.getWorldPosition(_iv[0]), pb = b.getWorldPosition(_iv[1]), pc = b.localToWorld(_iv[2].copy(endLocal));
+  const lab = pa.distanceTo(pb), lcb = pb.distanceTo(pc);
+  const lat = clamp(pa.distanceTo(t), 0.01, lab + lcb - 0.002);
+  const ac = _iv[3].subVectors(pc, pa).normalize(), ab = _iv[4].subVectors(pb, pa).normalize();
+  const ba = _iv[5].subVectors(pa, pb).normalize(), bc = _iv[6].subVectors(pc, pb).normalize(), at = _iv[7].subVectors(t, pa).normalize();
+  const ac_ab_0 = Math.acos(clamp(ac.dot(ab), -1, 1)), ba_bc_0 = Math.acos(clamp(ba.dot(bc), -1, 1)), ac_at_0 = Math.acos(clamp(ac.dot(at), -1, 1));
+  const ac_ab_1 = Math.acos(clamp((lcb * lcb - lab * lab - lat * lat) / (-2 * lab * lat), -1, 1));
+  const ba_bc_1 = Math.acos(clamp((lat * lat - lab * lab - lcb * lcb) / (-2 * lab * lcb), -1, 1));
+  const axis0 = new THREE.Vector3().crossVectors(ac, ab);
+  if (axis0.lengthSq() < 1e-5) axis0.crossVectors(ac, pole);          // straight leg: bend toward the pole
+  axis0.normalize();
+  const axis1 = new THREE.Vector3().crossVectors(ac, at);
+  if (axis1.lengthSq() < 1e-10) axis1.copy(axis0); axis1.normalize();
+  const aGi = a.getWorldQuaternion(_iq[0]).invert(), bGi = b.getWorldQuaternion(_iq[1]).invert();
+  const r0 = _iq[2].setFromAxisAngle(axis0.clone().applyQuaternion(aGi), ac_ab_1 - ac_ab_0);
+  const r2 = _iq[3].setFromAxisAngle(axis1.applyQuaternion(aGi), ac_at_0);
+  a.quaternion.multiply(r2).multiply(r0);                              // open the hip angle, then aim the leg at the target
+  b.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(axis0.applyQuaternion(bGi), ba_bc_1 - ba_bc_0));
+  a.updateMatrixWorld(true);
+}
+// leg description, measured in the model's bind pose
+function makeLeg(side, body, root, thigh, calf, foot, ankleWorld) {
+  root.updateMatrixWorld(true);
+  const end = foot ? foot.getWorldPosition(new THREE.Vector3()) : ankleWorld.clone();
+  const tp = thigh.getWorldPosition(new THREE.Vector3()), cp = calf.getWorldPosition(new THREE.Vector3());
+  const leg = {
+    side, thigh, calf, foot,
+    endLocal: calf.worldToLocal(end.clone()),
+    ankleH: Math.max(0.02, body.worldToLocal(end.clone()).y),
+    len: tp.distanceTo(cp) + cp.distanceTo(end),
+    footRestRel: null, footRestLocal: null,
+    plant: null, swing: null, cur: new THREE.Vector3(), w: 1,
+  };
+  if (foot) {
+    leg.footRestRel = root.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(foot.getWorldQuaternion(new THREE.Quaternion()));
+    leg.footRestLocal = foot.quaternion.clone();
+  }
+  return leg;
 }
 
 // ============================================================
@@ -427,7 +529,7 @@ class Fighter {
     const c = box.getCenter(new THREE.Vector3());
     obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= box.min.y;
     obj.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    this.rig = null; this.retarget = null;
+    this.rig = null; this.retarget = null; this.legs = null;
     // 1) model already has a skeleton (rigged on Miora): drive its bones directly
     const holder = new THREE.Group(); holder.add(obj); this.body.add(holder);
     let rt = null;
@@ -435,6 +537,10 @@ class Fighter {
     if (rt) {
       this.retarget = rt; this.modelPivot = holder;
       this.j.hips.traverse((o) => { if (o.userData.proc) o.visible = false; });
+      const m = rt.map;
+      if (m.lKnee && m.rKnee && m.lFoot && m.rFoot) {
+        this.legs = ['l', 'r'].map((s) => makeLeg(s, this.body, this.root, m[s + 'Hip'], m[s + 'Knee'], m[s + 'Foot'], null));
+      }
       return;
     }
     this.body.remove(holder); holder.remove(obj);
@@ -446,6 +552,12 @@ class Fighter {
       this.body.add(rig.group);
       this.modelPivot = rig.group;
       this.j.hips.traverse((o) => { if (o.userData.proc) o.visible = false; });
+      // this skeleton has no foot bones: the ankle is a point just above the sole, under the knee
+      this.root.updateMatrixWorld(true);
+      this.legs = ['l', 'r'].map((s) => {
+        const kw = rig.B[s + 'Knee'].userData.w;
+        return makeLeg(s, this.body, this.root, rig.B[s + 'Hip'], rig.B[s + 'Knee'], null, rig.group.localToWorld(new THREE.Vector3(kw.x, 0.05 * rig.H, 0)));
+      });
       return;
     }
     const pivot = new THREE.Group(); const inner = new THREE.Group();
@@ -464,9 +576,14 @@ class Fighter {
     this.walkPhase = 0; this.t = Math.random() * 10; this.buffer = null; this.invuln = 0;
     this.combo = 0; this.comboTimer = 0; this.hitDone = false; this.pendingWin = false;
     this.body.position.set(0, 0, 0); this.body.rotation.set(0, 0, 0);
-    for (const k of JOINTS) this.j[k].rotation.set(...(GUARD[k] || [0, 0, 0]));
+    this.jv = this.jv || {};
+    for (const k of JOINTS) { this.j[k].rotation.set(...(GUARD[k] || ZERO3)); (this.jv[k] = this.jv[k] || new THREE.Vector3()).set(0, 0, 0); }
+    this.hitKind = 'Head'; this.koV = 0; this.koLanded = false;
+    if (this.legs) for (const L of this.legs) { L.plant = null; L.swing = null; L.w = 1; }
     this.root.rotation.y = facing;
   }
+  // knock a joint's spring (hit reactions, blocks)
+  jolt(name, x, y = 0, z = 0) { const v = this.jv?.[name]; if (v) { v.x += x; v.y += y; v.z += z; } }
 
   forward() { return new THREE.Vector2(Math.sin(this.facing), Math.cos(this.facing)); }
 
@@ -500,28 +617,40 @@ class Fighter {
     const blocking = this.state === 'block' && Math.abs(angDiff(toAtt, this.facing)) < 1.2;
     const dir = new THREE.Vector2(this.pos.x - attacker.pos.x, this.pos.z - attacker.pos.z).normalize();
     let dmg = m.dmg * mult;
+    const power = m.dmg / 8;                       // jab ~0.5, cross 1, kick 1.5, special ~2.7
     if (blocking) {
       dmg *= attacker.moveName === 'special' ? 0.4 : 0.12;
       this.stamina = Math.max(0, this.stamina - m.dmg * 1.6);
       this.kb.copy(dir).multiplyScalar(m.push * 0.5);
       this.special = Math.min(100, this.special + m.dmg * 0.8);
       this.hp = Math.max(0, this.hp - dmg);
-      if (this.stamina <= 0) { this.state = 'hitstun'; this.timer = 0; this.stunTime = 0.6; }   // guard broken
-      if (this.hp <= 0) this.knockout(dir);
+      // the guard soaks it: arms pushed in, slight rock back
+      this.jolt('lSh', 5 * power); this.jolt('rSh', 5 * power); this.jolt('torso', -4 * power); this.jolt('head', -3 * power);
+      if (this.stamina <= 0) { this.state = 'hitstun'; this.timer = 0; this.stunTime = 0.6; this.hitKind = 'Head'; }   // guard broken
+      if (this.hp <= 0) this.knockout(dir, m);
       return 'block';
     }
     this.hp = Math.max(0, this.hp - dmg);
     this.special = Math.min(100, this.special + m.dmg * 1.3);
     this.kb.copy(dir).multiplyScalar(m.push);
     this.combo = 0;
-    if (this.hp <= 0) { this.knockout(dir); return 'ko'; }
+    const mv = attacker.moveName;
+    this.hitKind = mv === 'kick' ? 'Body' : mv === 'cross' ? 'Hook' : 'Head';
+    const p = Math.min(power, 2);
+    if (this.hitKind === 'Head') { this.jolt('head', -16 * p, 4 * p); this.jolt('torso', -7 * p); this.jolt('hips', -2 * p); }
+    else if (this.hitKind === 'Hook') { this.jolt('head', -5 * p, 16 * p, 6 * p); this.jolt('torso', -2 * p, 7 * p); }
+    else { this.jolt('torso', 12 * p, -3 * p); this.jolt('head', 7 * p); this.jolt('hips', -4 * p); this.jolt('lKnee', 6 * p); this.jolt('rKnee', 6 * p); }
+    if (this.hp <= 0) { this.knockout(dir, m); return 'ko'; }
     this.state = 'hitstun'; this.timer = 0; this.stunTime = m.stun; this.move = null;
     return 'hit';
   }
 
-  knockout(dir) {
+  knockout(dir, m) {
     this.state = 'ko'; this.timer = 0; this.move = null;
     this.kb.copy(dir).multiplyScalar(4);
+    this.koV = 1.0 + (m ? m.push * 0.18 : 0.5);    // starts tipping backwards, gravity does the rest
+    this.koLanded = false;
+    this.jolt('head', -14); this.jolt('torso', -6);
   }
 
   update(dt, inp, opp, fighting) {
@@ -579,7 +708,7 @@ class Fighter {
       this.vel.multiplyScalar(Math.exp(-dt * 6));
       if (this.timer > 0.26) this.state = 'idle';
     } else if (this.state === 'hitstun') {
-      target = POSES.hit; rate = 24;
+      target = POSES['hit' + this.hitKind] || POSES.hitHead; rate = 20;
       this.vel.set(0, 0);
       if (this.timer > this.stunTime) this.state = 'idle';
     } else if (this.state === 'ko') {
@@ -604,35 +733,64 @@ class Fighter {
   }
 
   animate(dt, target, rate) {
-    const k = 1 - Math.exp(-dt * rate);
-    for (const name of JOINTS) {
-      const tr = target[name] || [0, 0, 0], r = this.j[name].rotation;
-      r.x += (tr[0] - r.x) * k; r.y += (tr[1] - r.y) * k; r.z += (tr[2] - r.z) * k;
-    }
-    // walking / bobbing overlay
-    const spd = this.vel.length();
     const st = this.state;
-    if ((st === 'idle' || st === 'block') && spd > 0.3) {
+    const k = 1 - Math.exp(-dt * rate);
+    // ---- joints: damped springs toward the target pose ----
+    const w = rate * 1.6;
+    const zeta = st === 'attack' ? (this.phase === 'act' ? 0.5 : 0.68) : (DAMPING[st] ?? 0.78);
+    // lean into the direction of travel (forward / sideways, in the fighter's own frame)
+    const fw = this.forward(), spd = this.vel.length();
+    const vF = this.vel.x * fw.x + this.vel.y * fw.y, vL = this.vel.x * fw.y - this.vel.y * fw.x;
+    const leaning = st === 'idle' || st === 'block' || st === 'dash';
+    const leanF = leaning ? clamp(vF * 0.035, -0.2, 0.2) : 0, leanS = leaning ? clamp(vL * 0.03, -0.15, 0.15) : 0;
+    const n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
+    for (const name of JOINTS) {
+      const tr = target[name] || ZERO3, r = this.j[name].rotation, v = this.jv[name];
+      let tx = tr[0], ty = tr[1], tz = tr[2];
+      if (name === 'hips') { tx += leanF; tz -= leanS; }
+      if (name === 'torso' && (st === 'idle' || st === 'block')) tx += Math.sin(this.t * 2.3) * 0.025;   // breathing
+      for (let i = 0; i < n; i++) {
+        v.x += (w * w * (tx - r.x) - 2 * zeta * w * v.x) * h; r.x += v.x * h;
+        v.y += (w * w * (ty - r.y) - 2 * zeta * w * v.y) * h; r.y += v.y * h;
+        v.z += (w * w * (tz - r.z) - 2 * zeta * w * v.z) * h; r.z += v.z * h;
+      }
+      const lim = JOINT_LIMIT[name];
+      if (lim) { if (r.x < lim[0]) { r.x = lim[0]; v.x = Math.max(0, v.x); } else if (r.x > lim[1]) { r.x = lim[1]; v.x = Math.min(0, v.x); } }
+    }
+    // procedural body without planted feet: swing the legs while walking
+    if (!this.legs && (st === 'idle' || st === 'block') && spd > 0.3) {
       this.walkPhase += dt * (6 + spd * 2.5);
       const a = Math.min(1, spd / 2.5) * 0.45, s = Math.sin(this.walkPhase);
       this.j.lHip.rotation.x += s * a * 0.5 * k * 3; this.j.rHip.rotation.x -= s * a * 0.5 * k * 3;
       this.j.lKnee.rotation.x += Math.max(0, -s) * a * k * 3; this.j.rKnee.rotation.x += Math.max(0, s) * a * k * 3;
     }
-    const bounce = (st === 'idle' || st === 'block') ? Math.abs(Math.sin(this.t * 4.2)) * 0.05 : 0;
+    // springy boxer bounce on the balls of the feet (smaller while moving)
+    const bounce = (st === 'idle' || st === 'block') ? (0.5 - 0.5 * Math.cos(this.t * Math.PI * 2 * 1.7)) * 0.045 * (1 - Math.min(1, spd / 3) * 0.6) : 0;
     const ty = (target.y || 0) + bounce;
     this.body.position.y += (ty - this.body.position.y) * Math.min(1, k * 1.5);
-    this.j.torso.rotation.x += Math.sin(this.t * 4.2) * 0.004;
 
-    // KO fall / win
-    const fallT = st === 'ko' ? -1.45 : 0;
-    this.body.rotation.x += (fallT - this.body.rotation.x) * (1 - Math.exp(-dt * (st === 'ko' ? 5 : 10)));
-    if (st === 'ko') this.body.position.y = Math.max(0, this.body.position.y) * 0.9;
+    // ---- KO: tip over like a falling body (gravity), land with a thud and a small bounce ----
+    if (st === 'ko') {
+      let phi = -this.body.rotation.x;
+      this.koV += (9.8 / 1.2) * Math.sin(Math.max(phi, 0.06)) * dt;
+      phi += this.koV * dt;
+      if (phi >= 1.42) {
+        phi = 1.42;
+        if (this.koV > 0.9) { this.koV = -this.koV * 0.28; if (!this.koLanded) { this.koLanded = true; this.game?.onThud(this); } }
+        else this.koV = 0;
+      }
+      this.body.rotation.x = -phi;
+      this.body.position.y = Math.max(0, this.body.position.y) * 0.9;
+    } else {
+      this.body.rotation.x += (0 - this.body.rotation.x) * (1 - Math.exp(-dt * 10));
+    }
     if (st === 'win') this.body.position.y = Math.abs(Math.sin(this.t * 5)) * 0.35;
 
     this.root.rotation.y = this.facing;
 
     if (this.retarget) {
       applyRetarget(this.retarget, this.j);
+      this.solveLegs(dt);
     } else if (this.rig) {
       // auto-rigged imported model: copy the hidden procedural rig onto its bones
       const { B, arm } = this.rig, J = this.j;
@@ -646,6 +804,7 @@ class Fighter {
         const qe = _q2.setFromEuler(J[s + 'El'].rotation);
         B[s + 'El'].quaternion.copy(C).multiply(qe).multiply(Ci);
       }
+      this.solveLegs(dt);
     } else if (this.modelPivot) {
       const T = this.j.torso.rotation, H = this.j.hips.rotation;
       const mv = this.moveName, ph = this.phase, atk = st === 'attack';
@@ -661,6 +820,50 @@ class Fighter {
       mp.position.z += (lunge - mp.position.z) * kk;
       const sq = st === 'block' ? 0.94 : 1;
       mp.scale.y += (sq - mp.scale.y) * kk;
+    }
+  }
+
+  // Feet stay planted on the mat (IK); when the body drifts too far from a foot, that foot takes a quick step.
+  // Kicks, jumps and knockouts hand the legs back to the animation.
+  solveLegs(dt) {
+    const legs = this.legs; if (!legs) return;
+    const st = this.state;
+    const airborne = st === 'ko' || st === 'win' || (st === 'attack' && this.moveName === 'special');
+    this.root.updateMatrixWorld(true);
+    const yawQ = _lq.setFromAxisAngle(UP, this.facing);
+    const vx = this.vel.x + this.kb.x, vz = this.vel.y + this.kb.y, speed = Math.hypot(vx, vz);
+    _lpole.set(0, 0, 1).applyQuaternion(yawQ);                        // knees point forward
+    for (const L of legs) {
+      const want = airborne || (st === 'attack' && this.moveName === 'kick' && L.side === 'r') ? 0 : 1;
+      L.w += (want - L.w) * (1 - Math.exp(-dt * (want > L.w ? 7 : 22)));
+      const fk = L.calf.localToWorld(_lv.copy(L.endLocal));          // where the animation puts the ankle
+      const gy = L.ankleH;
+      if (!L.plant || L.w < 0.35) {
+        (L.plant = L.plant || new THREE.Vector3()).set(fk.x, gy, fk.z); L.swing = null; L.cur.copy(L.plant);
+      } else if (L.swing) {
+        const S = L.swing; S.t = Math.min(1, S.t + dt / S.dur);
+        const e = S.t * S.t * (3 - 2 * S.t);
+        const toX = fk.x + vx * S.dur * 0.45, toZ = fk.z + vz * S.dur * 0.45;   // land a little ahead of the motion
+        L.cur.set(S.from.x + (toX - S.from.x) * e, gy + Math.sin(Math.PI * S.t) * S.h, S.from.z + (toZ - S.from.z) * e);
+        if (S.t >= 1) { L.plant.set(toX, gy, toZ); L.swing = null; }
+      } else {
+        const other = legs[0] === L ? legs[1] : legs[0];
+        if (Math.hypot(fk.x - L.plant.x, fk.z - L.plant.z) > L.len * 0.17 && (!other.swing || speed > 3)) {
+          L.swing = { from: L.plant.clone(), t: 0, dur: clamp(0.2 - speed * 0.025, 0.09, 0.2), h: L.len * (0.05 + Math.min(speed, 4) * 0.012) };
+        }
+        L.cur.copy(L.plant);
+      }
+      if (L.w < 0.01) { if (L.foot) L.foot.quaternion.copy(L.footRestLocal); continue; }
+      const t = _lt.copy(fk).lerp(L.cur, L.w);
+      // out of reach (e.g. a long back stance): slide the foot in toward the hip instead of letting it float
+      const hp = L.thigh.getWorldPosition(_lv2), reach = L.len * 0.985, dy = hp.y - t.y;
+      const hx = t.x - hp.x, hz = t.z - hp.z, hd = Math.hypot(hx, hz), maxH = Math.sqrt(Math.max(0, reach * reach - dy * dy));
+      if (hd > maxH && hd > 1e-4) { const s = maxH / hd; t.x = hp.x + hx * s; t.z = hp.z + hz * s; }
+      twoBoneIK(L.thigh, L.calf, L.endLocal, t, _lpole);
+      if (L.foot) {                                                   // sole flat on the mat, toes along the facing
+        const flat = L.foot.parent.getWorldQuaternion(_lq2).invert().multiply(_lq3.copy(yawQ).multiply(L.footRestRel));
+        L.foot.quaternion.copy(L.footRestLocal).slerp(flat, L.w);
+      }
     }
   }
 
@@ -752,6 +955,7 @@ class Sfx {
   hit(p) { this.burst(1200 + p * 600, 0.12 + p * 0.08, 0.7 + p * 0.3); this.tone(140, 0.18, 0.8, 'sine', 0.4); }
   block() { this.burst(2500, 0.07, 0.4, 'bandpass'); this.tone(320, 0.08, 0.3, 'triangle', 0.6); }
   whoosh(p) { this.burst(900 + p * 900, 0.14, 0.18 * (0.6 + p), 'bandpass'); }
+  thud() { this.tone(70, 0.35, 1.0, 'sine', 0.45); this.burst(260, 0.28, 0.8); }
   bell(n = 1) { for (let i = 0; i < n; i++) setTimeout(() => { this.tone(1180, 1.4, 0.35, 'sine'); this.tone(1770, 1.0, 0.18, 'sine'); this.tone(2950, 0.6, 0.08, 'sine'); }, i * 280); }
   cheer(level) {
     if (!this.ctx) return; const t = this.ctx.currentTime;
@@ -1264,6 +1468,13 @@ class Game {
       clearTimeout(el._t); el._t = setTimeout(() => (el.style.opacity = 0), 900);
     }
     if (res === 'ko') { this.shake = 0.6; this.hitStop = 0.25; this.endRound(idx, 'ko'); }
+  }
+
+  // a knocked-out fighter hits the mat
+  onThud(f) {
+    this.sfx.thud(); this.shake = Math.max(this.shake, 0.4);
+    const back = f.forward().multiplyScalar(-1.1);
+    this.fx.burst(new THREE.Vector3(f.pos.x + back.x, 0.15, f.pos.z + back.y), 0x9a9aa8, 12, 0.7);
   }
 
   // ---------- frame ----------
