@@ -12,19 +12,55 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 //  `modelRotY`: turn the model (radians) if it does not face forward.
 // ============================================================
 const ROSTER = [
-  { id: 'blaze', name: 'בלייז', nick: '"הלהבה"', skin: 0xc68642, primary: 0xe63946, secondary: 0xffd166,
+  { id: 'blaze', name: 'בלייז', nick: '"הלהבה"', country: 'ie', skin: 0xc68642, primary: 0xe63946, secondary: 0xffd166,
     hair: 'mohawk', hairColor: 0xff7b00, build: 1.0, power: 1.0, speed: 1.1, hp: 100,
     model: 'models/blaze.glb', modelRotY: 0 },
-  { id: 'tank', name: 'טנק', nick: '"הקיר"', skin: 0x8d5524, primary: 0x2a9d8f, secondary: 0x1b263b,
+  { id: 'tank', name: 'טנק', nick: '"הקיר"', country: 'us', skin: 0x8d5524, primary: 0x2a9d8f, secondary: 0x1b263b,
     hair: 'beard', hairColor: 0x222222, build: 1.25, power: 1.2, speed: 0.85, hp: 118,
     model: 'models/tank.glb', modelRotY: 0 },
-  { id: 'nova', name: 'נובה', nick: '"הכוכבת"', skin: 0xf1c27d, primary: 0x7b2ff7, secondary: 0x00f5d4,
+  { id: 'nova', name: 'נובה', nick: '"הכוכבת"', country: 'jp', skin: 0xf1c27d, primary: 0x7b2ff7, secondary: 0x00f5d4,
     hair: 'ponytail', hairColor: 0xff4fa3, build: 0.9, power: 0.9, speed: 1.25, hp: 92, top: true,
     model: 'models/nova.glb', modelRotY: 0 },
-  { id: 'bruno', name: 'ברונו', nick: '"הדוב"', skin: 0x8b5a2b, primary: 0x1d3557, secondary: 0xf1faee,
+  { id: 'bruno', name: 'ברונו', nick: '"הדוב"', country: 'ca', skin: 0x8b5a2b, primary: 0x1d3557, secondary: 0xf1faee,
     hair: 'bear', hairColor: 0x6b4423, build: 1.12, power: 1.1, speed: 0.95, hp: 106,
     model: 'models/bruno.glb', modelRotY: 0 },
+  { id: 'oz', name: 'עוז', nick: '"הלביא"', country: 'il', skin: 0xd8a47f, primary: 0x0038b8, secondary: 0xffffff,
+    hair: 'beard', hairColor: 0x1a1a1a, build: 1.02, power: 1.05, speed: 1.05, hp: 102,
+    model: 'models/oz.glb', modelRotY: 0 },
 ];
+
+// ============================================================
+//  Country flags (drawn here as SVG: Windows has no flag emoji).
+//  All flags use the same 3:2 box so they line up in the UI.
+// ============================================================
+const starPts = (cx, cy, r, n = 5, inner = 0.4) => Array.from({ length: n * 2 }, (_, i) => {
+  const a = (i * Math.PI) / n - Math.PI / 2, rr = i % 2 ? r * inner : r;
+  return `${(cx + Math.cos(a) * rr).toFixed(2)},${(cy + Math.sin(a) * rr).toFixed(2)}`;
+}).join(' ');
+const tri3 = (a, b, c) => `<rect width="20" height="40" fill="${a}"/><rect x="20" width="20" height="40" fill="${b}"/><rect x="40" width="20" height="40" fill="${c}"/>`;
+const UNION_JACK = `<svg width="30" height="20" viewBox="0 0 60 40" preserveAspectRatio="none"><rect width="60" height="40" fill="#012169"/>
+  <path d="M0,0L60,40M60,0L0,40" stroke="#fff" stroke-width="8"/><path d="M0,0L60,40M60,0L0,40" stroke="#c8102e" stroke-width="2.6"/>
+  <path d="M30,0V40M0,20H60" stroke="#fff" stroke-width="12"/><path d="M30,0V40M0,20H60" stroke="#c8102e" stroke-width="7"/></svg>`;
+const FLAGS = {
+  il: { he: 'ישראל', body: `<rect width="60" height="40" fill="#fff"/><rect y="4" width="60" height="6" fill="#0038b8"/><rect y="30" width="60" height="6" fill="#0038b8"/>
+    <g fill="none" stroke="#0038b8" stroke-width="1.7"><polygon points="30,12.6 36.4,23.7 23.6,23.7"/><polygon points="30,27.4 36.4,16.3 23.6,16.3"/></g>` },
+  ie: { he: 'אירלנד', body: tri3('#169b62', '#fff', '#ff883e') },
+  us: { he: 'ארה"ב', body: `<rect width="60" height="40" fill="#fff"/>${Array.from({ length: 7 }, (_, i) => `<rect y="${(i * 2 * 40 / 13).toFixed(2)}" width="60" height="${(40 / 13).toFixed(2)}" fill="#b22234"/>`).join('')}
+    <rect width="26" height="21.5" fill="#3c3b6e"/>${[0, 1, 2, 3, 4].map((r) => Array.from({ length: r % 2 ? 4 : 5 }, (_, c) => `<circle cx="${3 + c * 5 + (r % 2) * 2.5}" cy="${(2.6 + r * 4.1).toFixed(1)}" r="1.05" fill="#fff"/>`).join('')).join('')}` },
+  jp: { he: 'יפן', body: `<rect width="60" height="40" fill="#fff"/><circle cx="30" cy="20" r="12" fill="#bc002d"/>` },
+  ca: { he: 'קנדה', body: `<rect width="60" height="40" fill="#fff"/><rect width="15" height="40" fill="#d52b1e"/><rect x="45" width="15" height="40" fill="#d52b1e"/>
+    <path fill="#d52b1e" d="M30,7.5L32.2,11.6L35.2,10.4L34.3,16.4L38.2,13.3L39.1,15.2L42.2,14.6L41.1,18.3L43,19.3L37,24.2L38,26.4L31.1,25.4L31.6,31.5H28.4L28.9,25.4L22,26.4L23,24.2L17,19.3L18.9,18.3L17.8,14.6L20.9,15.2L21.8,13.3L25.7,16.4L24.8,10.4L27.8,11.6Z"/>` },
+  br: { he: 'ברזיל', body: `<rect width="60" height="40" fill="#009c3b"/><polygon points="30,4 56,20 30,36 4,20" fill="#ffdf00"/><circle cx="30" cy="20" r="8.5" fill="#002776"/>
+    <path d="M21.7,18.2Q30,15.6 38.3,21.9" stroke="#fff" stroke-width="1.6" fill="none"/>` },
+  mx: { he: 'מקסיקו', body: `${tri3('#006847', '#fff', '#ce1126')}<circle cx="30" cy="19.5" r="4.2" fill="#8c5a2b"/><path d="M24.5,21Q30,29 35.5,21" stroke="#2e7d32" stroke-width="1.6" fill="none"/>` },
+  ng: { he: 'ניגריה', body: tri3('#008751', '#fff', '#008751') },
+  au: { he: 'אוסטרליה', body: `<rect width="60" height="40" fill="#012169"/>${UNION_JACK}<polygon points="${starPts(15, 30.5, 4.4, 7, 0.45)}" fill="#fff"/>
+    ${[[45, 33, 2.4], [38.5, 18, 2.4], [45, 7, 2.4], [51.5, 15.5, 2.4], [47.6, 22, 1.4]].map(([x, y, r]) => `<polygon points="${starPts(x, y, r, r > 2 ? 7 : 5, 0.45)}" fill="#fff"/>`).join('')}` },
+};
+const flagSVG = (code) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40" preserveAspectRatio="none">${FLAGS[code]?.body || '<rect width="60" height="40" fill="#555"/>'}</svg>`;
+const flagHTML = (code, cls = 'flag') => code && FLAGS[code] ? `<span class="${cls}" title="${FLAGS[code].he}">${flagSVG(code)}</span>` : '';
+const countryName = (code) => FLAGS[code]?.he || '';
+window.MMA_FLAGS = { FLAGS, flagSVG };   // for debugging in the console
 
 const ROUND_TIME = 60, ROUNDS_TO_WIN = 2, ARENA_R = 6.9;
 
@@ -285,12 +321,31 @@ function buildRetarget(obj, root) {
   }
   const down = new THREE.Vector3(0, -1, 0);
   const T = {};               // procedural-rig orientation that matches the model's rest pose
+  // The rest skeleton is rarely a straight T-pose: auto-riggers often leave the elbows bent
+  // 20–70°. The forearm / shin therefore gets its own rest direction (the parent's frame bent
+  // onto it); assuming a straight limb added that rest bend on top of every pose and folded
+  // the elbow into the biceps.
+  const endOf = (b, pats) => {
+    let hit = null;
+    if (b) b.traverse((c) => { if (!hit && c !== b && c.isBone && pats.some((p) => p.test(c.name)) && !/twist/i.test(c.name)) hit = c; });
+    return hit;
+  };
   for (const s of ['l', 'r']) {
     const arm = relP(map[s + 'El']).sub(relP(map[s + 'Sh'])).normalize();
     T[s + 'Sh'] = new THREE.Quaternion().setFromUnitVectors(down, arm);
+    const hand = endOf(map[s + 'El'], [/hand$/i, /wrist$/i]);
+    if (hand) {
+      const fore = relP(hand).sub(relP(map[s + 'El'])).normalize();
+      T[s + 'El'] = new THREE.Quaternion().setFromUnitVectors(arm, fore).multiply(T[s + 'Sh']);
+    }
     const kneeB = map[s + 'Knee'] || map[s + 'Hip'].children[0];
     const leg = relP(kneeB).sub(relP(map[s + 'Hip'])).normalize();
     T[s + 'Hip'] = new THREE.Quaternion().setFromUnitVectors(down, leg);
+    const foot = map[s + 'Knee'] && endOf(map[s + 'Knee'], [/foot$/i, /ankle$/i]);
+    if (foot) {
+      const shin = relP(foot).sub(relP(map[s + 'Knee'])).normalize();
+      T[s + 'Knee'] = new THREE.Quaternion().setFromUnitVectors(leg, shin).multiply(T[s + 'Hip']);
+    }
   }
   // in-between bones, driven as blends of their neighbours: lower spine, neck base, collarbones
   const below = (child, stop) => { let p = child.parent, last = null; while (p && p !== stop) { last = p; p = p.parent; } return p === stop ? last : null; };
@@ -304,8 +359,45 @@ function buildRetarget(obj, root) {
   }
   const rest = {};
   for (const k in map) if (map[k]) rest[k] = relQ(map[k]);
+  obj.traverse((o) => { if (o.isSkinnedMesh) weldSeamWeights(o); });
   if (map.head) obj.traverse((o) => { if (o.isSkinnedMesh) pinHairToHead(o, map.head); });
   return { map, rest, T, root };
+}
+// A texture seam is a row of duplicated vertices that sit in the same spot with different UVs.
+// Auto-riggers weight each copy separately, so the copies drift apart when the body bends and
+// the seam opens into dark cracks. Give every copy the same (merged) weights.
+function weldSeamWeights(mesh) {
+  const g = mesh.geometry;
+  if (g.userData.seamsWelded) return;
+  g.userData.seamsWelded = true;
+  const P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight;
+  g.computeBoundingBox();
+  const s = g.boundingBox.getSize(new THREE.Vector3()), eps = Math.max(s.x, s.y, s.z) * 1e-5 || 1e-5;
+  const groups = new Map();
+  for (let i = 0; i < P.count; i++) {
+    const k = Math.round(P.getX(i) / eps) + ',' + Math.round(P.getY(i) / eps) + ',' + Math.round(P.getZ(i) / eps);
+    const grp = groups.get(k);
+    if (grp) grp.push(i); else groups.set(k, [i]);
+  }
+  let welded = 0;
+  const acc = new Map();
+  for (const grp of groups.values()) {
+    if (grp.length < 2) continue;
+    acc.clear();
+    for (const i of grp) for (let c = 0; c < 4; c++) {
+      const w = W.getComponent(i, c);
+      if (w > 0) { const j = J.getComponent(i, c); acc.set(j, (acc.get(j) || 0) + w); }
+    }
+    const top = [...acc].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const sum = top.reduce((t, e) => t + e[1], 0) || 1;
+    for (const i of grp) for (let c = 0; c < 4; c++) {
+      J.setComponent(i, c, top[c] ? top[c][0] : 0);
+      W.setComponent(i, c, top[c] ? top[c][1] / sum : 0);
+    }
+    welded++;
+  }
+  J.needsUpdate = W.needsUpdate = true;
+  if (welded) console.info('welded skin weights on', welded, 'seam points');
 }
 function isAncestor(a, b) { for (let p = b.parent; p; p = p.parent) if (p === a) return true; return false; }
 // Auto-riggers often let hair share weights between the head and the shoulders/arms,
@@ -1093,8 +1185,41 @@ function buildArena(scene) {
   const tiers = new THREE.Mesh(new THREE.CylinderGeometry(20.5, 20.5, 6, 48, 1, true), new THREE.MeshLambertMaterial({ color: 0x07070b, side: THREE.BackSide }));
   tiers.position.y = 1.5; scene.add(tiers);
 
+  // flag poles around the cage: every fighter's country, repeated all the way round
+  const nations = [...new Set(ROSTER.map((d) => d.country).filter((c) => FLAGS[c]))];
+  const flags = [], poleMat = toon(0xb8b8c0), SLOTS = 14, FW = 1.5, FH = 1.0;
+  const texOf = new Map();
+  for (const code of nations) {
+    const cv2 = document.createElement('canvas'); cv2.width = 300; cv2.height = 200;
+    const tex = new THREE.CanvasTexture(cv2); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const img = new Image();
+    img.onload = () => { cv2.getContext('2d').drawImage(img, 0, 0, 300, 200); tex.needsUpdate = true; };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(flagSVG(code));
+    texOf.set(code, tex);
+  }
+  for (let i = 0; nations.length && i < SLOTS; i++) {
+    const a = ((i + 0.5) / SLOTS) * Math.PI * 2, pr = 9.3;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 5.2, 8), poleMat);
+    pole.position.set(Math.sin(a) * pr, 1.9, Math.cos(a) * pr); scene.add(pole);
+    const geo = new THREE.PlaneGeometry(FW, FH, 14, 2); geo.translate(FW / 2, 0, 0);
+    const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: texOf.get(nations[i % nations.length]), side: THREE.DoubleSide }));
+    mesh.position.set(pole.position.x, 3.85, pole.position.z);
+    mesh.rotation.y = a + Math.PI / 2;            // flat side faces the centre, cloth streams sideways
+    scene.add(mesh);
+    flags.push({ geo, base: Float32Array.from(geo.attributes.position.array), ph: i * 1.3 });
+  }
+
   return {
     update(t, hype) {
+      for (const F of flags) {
+        const p = F.geo.attributes.position, b = F.base;
+        for (let k = 0; k < p.count; k++) {
+          const x = b[k * 3], u = x / FW;
+          p.setZ(k, Math.sin(x * 3.4 - t * (3.2 + hype * 2) + F.ph) * 0.13 * u + Math.sin(t * 1.7 + F.ph) * 0.04 * u);
+          p.setY(k, b[k * 3 + 1] - u * u * 0.06);
+        }
+        p.needsUpdate = true; F.geo.computeVertexNormals();
+      }
       for (let i = 0; i < count; i++) {
         const b = base[i];
         const jump = Math.max(0, Math.sin(t * (4 + hype * 6) + b.ph)) * (0.04 + hype * 0.35);
@@ -1286,6 +1411,13 @@ class Game {
     for (const b of $('diff').querySelectorAll('button')) b.onclick = () => {
       this.diff = b.dataset.d; for (const x of $('diff').querySelectorAll('button')) x.classList.toggle('on', x === b);
     };
+    // opening screen: one waving flag per fighter's country; tapping a flag shows that fighter
+    $('flagRow').innerHTML = ROSTER.map((d, i) => `<button class="nation" data-i="${i}" style="--d:${(i * 0.17).toFixed(2)}s">${flagHTML(d.country, 'flag wave')}<span class="nn">${countryName(d.country)}</span></button>`).join('');
+    for (const b of $('flagRow').querySelectorAll('.nation')) b.onclick = () => {
+      const d = ROSTER[+b.dataset.i];
+      for (const x of $('flagRow').querySelectorAll('.nation')) x.classList.toggle('on', x === b);
+      this.preview([d]); $('nationMsg').textContent = `${d.name} ${d.nick} – ${countryName(d.country)}`;
+    };
     $('bBack').onclick = () => this.toMenu();
     $('bResume').onclick = () => this.togglePause(false);
     $('bQuit').onclick = () => this.toMenu();
@@ -1316,7 +1448,7 @@ class Game {
       const hex = '#' + d.primary.toString(16).padStart(6, '0'), hex2 = '#' + d.secondary.toString(16).padStart(6, '0');
       const bar = (lbl, v) => `<div class="stat"><span>${lbl}</span><i><b style="width:${Math.round(v * 100)}%"></b></i></div>`;
       c.innerHTML = `<div class="sw" style="background:linear-gradient(90deg,${hex},${hex2})"></div>
-        <div class="cn">${d.name}</div><div class="nick">${d.nick}</div>
+        <div class="cn">${flagHTML(d.country)}${d.name}</div><div class="nick">${d.nick} · ${countryName(d.country)}</div>
         ${bar('כוח', d.power / 1.25)}${bar('מהירות', d.speed / 1.3)}${bar('חוסן', d.hp / 120)}
         ${this.models[d.id] ? '<div class="glb">מודל 3D</div>' : ''}
         ${this.pick?.[0] === i ? '<div class="tag t1">שחקן 1</div>' : ''}${this.pick?.[1] === i ? `<div class="tag t2">${this.mode === 'cpu' ? 'מחשב' : 'שחקן 2'}</div>` : ''}`;
@@ -1356,6 +1488,8 @@ class Game {
     this.state = 'menu';
     for (const s of ['select', 'end', 'pause', 'hud', 'help']) this.show(s, false);
     this.show('menu'); this.$('center').textContent = '';
+    for (const x of this.$('flagRow').querySelectorAll('.nation')) x.classList.remove('on');
+    this.$('nationMsg').textContent = '';
     this.preview([ROSTER[0], ROSTER[1]]);
   }
   togglePause(on) {
@@ -1385,7 +1519,8 @@ class Game {
     this.wins = [0, 0]; this.round = 0;
     for (const s of ['select', 'end', 'pause', 'menu']) this.show(s, false);
     this.show('hud'); this.show('help');
-    this.$('n1').textContent = d1.name; this.$('n2').textContent = this.mode === 'cpu' ? `${d2.name} (מחשב)` : d2.name;
+    this.$('n1').innerHTML = flagHTML(d1.country) + d1.name;
+    this.$('n2').innerHTML = flagHTML(d2.country) + (this.mode === 'cpu' ? `${d2.name} (מחשב)` : d2.name);
     this.$('help').innerHTML = this.mode === 'cpu'
       ? 'תנועה <kbd>WASD</kbd> · ג\'אב <kbd>J</kbd> · קרוס <kbd>K</kbd> · בעיטה <kbd>L</kbd> · הגנה <kbd>I</kbd> · התחמקות <kbd>Space</kbd> · מכת על <kbd>U</kbd> · עצירה <kbd>Esc</kbd>'
       : 'ש1: <kbd>WASD</kbd> <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> הגנה <kbd>I</kbd> · ש2: חיצים <kbd>Num1-3</kbd> הגנה <kbd>Num0</kbd> · <kbd>Esc</kbd>';
@@ -1435,6 +1570,7 @@ class Game {
     const w = this.wins[0] === this.wins[1] ? -1 : this.wins[0] > this.wins[1] ? 0 : 1;
     const f = this.fighters[w];
     this.$('endTitle').textContent = w < 0 ? 'תיקו!' : `הניצחון ל${f.def.name}!`;
+    this.$('endFlag').innerHTML = w < 0 ? '' : flagHTML(f.def.country, 'flag big wave') + `<div>${countryName(f.def.country)}</div>`;
     this.$('endSub').textContent = w < 0 ? '' : (this.mode === 'cpu' ? (w === 0 ? 'ניצחת את המחשב 💪' : 'המחשב ניצח הפעם – נסה שוב') : `שחקן ${w + 1} ניצח ${this.wins[w]}–${this.wins[1 - w]}`);
     this.$('center').textContent = '';
     this.show('end'); this.show('help', false);
